@@ -8,13 +8,17 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 const KEY = '3821c5caa752d0533003cfa14a4c2650';
 const af = async p => { for (let k = 0; k < 3; k++) { try { return (await (await fetch('https://v3.football.api-sports.io' + p, { headers: { 'x-apisports-key': KEY } })).json()).response || []; } catch { await new Promise(r => setTimeout(r, 4000)); } } return []; };
-const ILE = +(process.argv[2] || 2), PROG = +(process.argv[3] || 0.65);
+const POS = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const ILE = +(POS[0] || 2), PROG = +(POS[1] || 0.65);
+// --top: tylko popularne ligi (1. i 2. poziom), które zwykle są w STS
+const TOP = new Set([39, 40, 41, 140, 141, 135, 136, 78, 79, 61, 62, 88, 89, 94, 95, 144, 203, 204, 179, 180, 106, 107, 197, 218, 207, 119, 345, 71, 72, 128, 129, 262, 253, 307, 2, 3, 848, 45, 48, 143, 81, 137, 66, 96]);
+const ONLYTOP = process.argv.includes('--top');
 const h1 = m => ['0-15', '16-30', '31-45'].reduce((a, k) => a + (m?.[k]?.total || 0), 0);
 const now = Date.now(), day = new Date().toISOString().slice(0, 10);
 const live = await af('/fixtures?live=all'), today = await af(`/fixtures?date=${day}&timezone=Europe/Warsaw`);
 const cand = [...live.filter(f => f.fixture.status.short === '1H' && (f.fixture.status.elapsed || 0) <= 35),
-  ...today.filter(f => f.fixture.status.short === 'NS' && new Date(f.fixture.date) - now < 60 * 60e3 && new Date(f.fixture.date) > now - 5 * 60e3)]
-  .filter(f => !['Russia', 'Belarus', 'Iran'].includes(f.league.country));
+  ...today.filter(f => f.fixture.status.short === 'NS' && new Date(f.fixture.date) - now < (ONLYTOP ? 120 : 60) * 60e3 && new Date(f.fixture.date) > now - 5 * 60e3)]
+  .filter(f => !['Russia', 'Belarus', 'Iran'].includes(f.league.country) && (!ONLYTOP || TOP.has(f.league.id)));
 const out = [];
 for (const f of cand) {
   const st = [];
@@ -26,6 +30,7 @@ for (const f of cand) {
   out.push({ f, p, el, g, live: !!(f.statistics || []).length });
 }
 out.sort((a, b) => b.p - a.p);
+console.log('KANDYDACI: ' + out.slice(0, 8).map(x => `${x.f.teams.home.name} – ${x.f.teams.away.name} (${x.f.league.name}, ${x.f.fixture.status.short === 'NS' ? x.f.fixture.date.slice(11, 16) : x.el + "'"}) ${Math.round(x.p * 100)}%`).join(' · '));
 const ok = out.filter(x => x.p >= PROG).slice(0, ILE);
 if (!ok.length) { console.log(`NIC DOBREGO TERAZ NIE LECI (żaden mecz nie ma ≥ ${Math.round(PROG * 100)}% na gola do przerwy). Najlepszy: ${out[0] ? `${out[0].f.teams.home.name} – ${out[0].f.teams.away.name} ${Math.round(out[0].p * 100)}%` : 'brak'}`); process.exit(0); }
 for (const x of ok) {
