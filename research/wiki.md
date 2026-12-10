@@ -129,3 +129,16 @@ Tego w bazie jeszcze nie ma. To obserwacje Chrisa do sprawdzania mecz po meczu.
 - Odbicie po porażce w pucharach.
 - Czy rożne i strzały celne z ostatnich 10 minut faktycznie zapowiadają gola.
 - Czy mecze pucharowe (ktoś musi awansować) mają więcej goli w końcówce.
+
+### 2026-12-10 — LE/LK 18:45, prognoza goli vs wynik
+
+| Mecz | Prognoza (gole) | Wynik | >2,5 | Kto musi strzelić |
+|---|---|---|---|---|
+| Ararat – NEC | 3,7 | 2:3 (5) | TAK | NEC ✓ |
+| Omonia – Celtic | 3,6 | 2:3 (5) | TAK | obie ✓ |
+| Hapoel B.Sz. – Juventus | 3,2 | 1:5 (6) | TAK | Juventus ✓ |
+| Freiburg – Panathinaikos | 3,6 | 2:1 (3) | TAK | obie ✓ |
+| Kopenhaga – Lugano | 3,5 | 1:1 (2) | NIE | Kopenhaga ✓ |
+| Lincoln – Midtjylland | 3,0 | 0:4 (4) | TAK | Midtjylland ✓ |
+
+Powyżej 2,5 gola: 5 z 6, a wskazana drużyna strzeliła w 6 z 6. Łącznie padło 25 goli przy prognozie 20,6. Dwa zakłady „z przewagą” (Freiburg 1,75 i Kopenhaga 1,80) dały 1 z 2. Przy 20 zł na każdy wynik to około −9 zł po podatku. Wniosek: najlepiej trafiały mecze z najniższymi kursami (1,44–1,57), czyli bukmacher wycenił je trafnie. Przewaga jest w liczbach, nie w kursie.
