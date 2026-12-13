@@ -8,7 +8,7 @@ const ARGS = process.argv.slice(2), PLUS = (ARGS.find(a => a.startsWith('--plus=
 const ONLY = (ARGS.find(a => a.startsWith('--ligi=')) || '').slice(7).split(',').filter(Boolean);
 const DATE = ARGS.find(a => /^\d{4}-\d\d-\d\d$/.test(a)) || new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
 // [kod flagi flagcdn | null = logo ligi, KRAJ, nazwa ligi]
-const LEAGUES = { 2: ['eu', 'EUROPA', 'Liga Mistrzów'], 135: ['it', 'WŁOCHY', 'Serie A'], 136: ['it', 'WŁOCHY', 'Serie B'], 40: ['gb-eng', 'ANGLIA', 'Championship'], 39: ['gb-eng', 'ANGLIA', 'Premier League'], 41: ['gb-eng', 'ANGLIA', 'League One'], 179: ['gb-sct', 'SZKOCJA', 'Premiership'], 3: ['eu', 'EUROPA', 'Liga Europy'], 848: ['eu', 'EUROPA', 'Liga Konferencji'] };
+const LEAGUES = { 2: ['eu', 'EUROPA', 'Liga Mistrzów'], 135: ['it', 'WŁOCHY', 'Serie A'], 136: ['it', 'WŁOCHY', 'Serie B'], 40: ['gb-eng', 'ANGLIA', 'Championship'], 39: ['gb-eng', 'ANGLIA', 'Premier League'], 41: ['gb-eng', 'ANGLIA', 'League One'], 179: ['gb-sct', 'SZKOCJA', 'Premiership'], 3: ['eu', 'EUROPA', 'Liga Europy'], 848: ['eu', 'EUROPA', 'Liga Konferencji'], 140: ['es', 'HISZPANIA', 'La Liga'], 141: ['es', 'HISZPANIA', 'Segunda División'], 78: ['de', 'NIEMCY', 'Bundesliga'], 79: ['de', 'NIEMCY', '2. Bundesliga'], 61: ['fr', 'FRANCJA', 'Ligue 1'], 62: ['fr', 'FRANCJA', 'Ligue 2'], 88: ['nl', 'HOLANDIA', 'Eredivisie'], 94: ['pt', 'PORTUGALIA', 'Primeira Liga'], 144: ['be', 'BELGIA', 'Jupiler Pro League'], 203: ['tr', 'TURCJA', 'Süper Lig'], 197: ['gr', 'GRECJA', 'Super League 1'], 106: ['pl', 'POLSKA', 'Ekstraklasa'] };
 let last = 0;
 const CF = new URL('./.sciaga-cache.json', import.meta.url), cache = existsSync(CF) ? JSON.parse(readFileSync(CF, 'utf8')) : {};
 const TTL = p => /^\/(standings|predictions|odds|injuries|fixtures\?team|fixtures\/headtohead)/.test(p) ? 6 * 3600e3 : /^\/fixtures\?date/.test(p) ? 5 * 60e3 : 0;
@@ -245,7 +245,7 @@ footer{color:var(--dim);font-size:12px;padding:8px 4px 32px}
 <aside class="side"><h3><span>👉</span><span class="tx">PODPOWIEDZI WYŁĄCZONE — typy tylko w czacie</span><button class="mn" title="Zwiń / rozwiń">▾</button></h3><div id="plan" class="plan2"></div><div class="hl" id="hl"><div class="empty"><b>😴 Cisza — na razie nic pilnego.</b><br>Gdy będzie okazja, zobaczysz tu 🔥 GRAJ TERAZ, usłyszysz sygnał, a na górze ekranu wyskoczy pomarańczowy pasek.</div></div></aside>
 <main>
 <div class="pills">
-<button data-f="all" class="on">ALL<small>${rows.length}</small></button>
+<button data-f="live">● LIVE<small id="nlive"></small></button><button data-f="all" class="on">ALL<small>${rows.length}</small></button>
 ${['must', 'szansa', 'ryzyko', 'reszta'].filter(cnt).map(k => `<button data-f="${k}">${TIER[k][0]} ${{ must: 'MUST', szansa: 'CHANCE', ryzyko: 'RISK', reszta: 'REST' }[k]}<small>${cnt(k)}</small></button>`).join('')}
 <button data-f="fav">☆ FAVOURITE</button><button data-f="moje">💰 MY BETS</button><button data-f="hist">📒 HISTORY</button><a class="bot" href="lm.html" title="Analiza dzisiejszych meczów Ligi Mistrzów">LM DZIŚ</a><a class="bot" style="margin-left:0" href="portfel.html" title="Portfel Claude — wirtualna pula, moje typy i rozliczenie">AI BOT</a><a class="bot" href="wiki.html" style="margin-left:0" title="Nasza wiki typowania: liczby, lekcje, tezy">WIKI</a>
 </div>
@@ -306,13 +306,13 @@ function rateOf(m,el){const base=+m.dataset.g||2.6,g=[...m.querySelectorAll('.sr
 const TAB=Math.random().toString(36).slice(2);let tick=0;
 async function live(){
   try{
-    const LK='sciaga_leader',now=Date.now(),ld=JSON.parse(localStorage.getItem(LK)||'null');let out;
+    const LK='sciaga_leader_${DATE}',now=Date.now(),ld=JSON.parse(localStorage.getItem(LK)||'null');let out;
     if(!ld||ld.id===TAB||now-ld.ts>40000){localStorage.setItem(LK,JSON.stringify({id:TAB,ts:now}));out=[];
       for(let i=0;i<FIDS.length;i+=20){const j=await (await fetch('${B}/fixtures?ids='+FIDS.slice(i,i+20).join('-'),{headers:{'x-apisports-key':KEY}})).json();
         if(j.errors&&Object.keys(j.errors).length){document.getElementById('lb').textContent='● API: '+(/limit/i.test(JSON.stringify(j.errors))?'wyczerpany dzienny limit':'błąd');return;}out.push(...(j.response||[]));}
-      try{localStorage.setItem('sciaga_live',JSON.stringify({ts:now,out}));}catch(e){}
+      try{localStorage.setItem('sciaga_live_${DATE}',JSON.stringify({ts:now,out}));}catch(e){}
       if((tick++)%2===0){try{const oj=await (await fetch('${B}/odds/live',{headers:{'x-apisports-key':KEY}})).json();const om={};(oj.response||[]).forEach(o=>{const b=id=>(o.odds.find(x=>x.id===id)||{}).values||[];om[o.fixture.id]={ft:b(59),mg:b(25),h1:b(49)};});localStorage.setItem('sciaga_odds',JSON.stringify(om));}catch(e){}}}
-    else{const c=JSON.parse(localStorage.getItem('sciaga_live')||'null');if(!c)return;out=c.out;}
+    else{const c=JSON.parse(localStorage.getItem('sciaga_live_${DATE}')||'null');if(!c)return;out=c.out;}
     let nLive=0,goals=[];
     for(const f of out){const m=document.querySelector('.m[data-fid="'+f.fixture.id+'"]');if(!m)continue;
       const st=f.fixture.status.short,el=f.fixture.status.elapsed,ex=f.fixture.status.extra;
@@ -400,7 +400,7 @@ async function live(){
       if(h1&&g===0&&el>=18&&el<=38&&(+m.dataset.g||0)>=3.5)add(3,'Gol do przerwy','ich mecze: średnio '+String(m.dataset.g).replace('.',',')+' gola, a jest 0:0',rate*remH/90);}
       picks.sort((a,b)=>b.sc-a.sc);const top=picks.filter(p=>p.fair<=3.5).slice(0,3),k2=x=>x.toFixed(2).replace('.',',');
       document.getElementById('plan').innerHTML=top.length?'<h4>OBSERWUJ — grasz tylko, gdy kurs w STS ≥ „graj od”</h4>'+top.map(p=>'<div class="pl" data-fid="'+p.fid+'"><div><b>'+p.act+'</b><small>'+p.lbl+' · '+p.why+'</small></div><div class="po">graj od<br><b>'+k2(p.fair)+'</b></div></div>').join(''):'';}catch(e){console.error(e);}
-    document.getElementById('lb').innerHTML='● na żywo: <b>'+nLive+'</b> w grze · odświeżono '+new Date().toLocaleTimeString('pl-PL');
+    {const nl=document.getElementById('nlive');if(nl)nl.textContent=nLive;if(!window._liveAuto&&!location.hash&&nLive){window._liveAuto=1;const lb=document.querySelector('.pills [data-f=live]');if(lb)lb.click();}}document.getElementById('lb').innerHTML='● na żywo: <b>'+nLive+'</b> w grze · odświeżono '+new Date().toLocaleTimeString('pl-PL');
     if(goals.length){document.title='⚽ GOL! '+goals[0];setTimeout(()=>document.title='Ściąga ${DATE}',60000);}
   }catch(e){document.getElementById('lb').textContent='● na żywo: '+(/fetch|network/i.test(e.message)?'brak połączenia, ponawiam':'błąd strony ('+e.message+') — napisz Claude');console.error(e);}
 }
@@ -448,7 +448,7 @@ function drawHist(){const b=bets(),by={};b.forEach(x=>(by[x.fid]||=[]).push(x));
 function setFocus(){document.body.classList.toggle('focus',fav.size>0);}setFocus();
 // Filtr: zakończone mecze chowamy wszędzie poza „Moje zakłady”
 let curF='all';function applyFilter(){const f=curF,H=f==='hist';document.getElementById('hist').classList.toggle('hide',!H);if(H)drawHist();
-rows.forEach(m=>m.classList.toggle('hide',H||(m.classList.contains('fin')&&f!=='moje')||!(f==='all'||(f==='fav'?fav.has(m.dataset.id):f==='moje'?!!m.querySelector('.dot.r'):m.dataset.tier===f))));
+rows.forEach(m=>m.classList.toggle('hide',H||(m.classList.contains('fin')&&f!=='moje')||!(f==='all'||(f==='live'&&m.classList.contains('live'))||(f==='fav'?fav.has(m.dataset.id):f==='moje'?!!m.querySelector('.dot.r'):m.dataset.tier===f))));
 document.querySelectorAll('.lg[data-lid]').forEach(l=>l.classList.toggle('hide',!l.querySelector('.m:not(.hide)')));}
 document.querySelectorAll('.pills button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pills button').forEach(x=>x.classList.toggle('on',x===b));curF=b.dataset.f;applyFilter();});
 function botMark(){const P=window.PORTFEL;if(!P)return;document.querySelectorAll('.botb').forEach(x=>x.remove());let n=0;
