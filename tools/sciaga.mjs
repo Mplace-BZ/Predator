@@ -202,7 +202,7 @@ footer{padding-bottom:45vh}}
 .b-must{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}.b-szansa{background:color-mix(in srgb,var(--pos) 18%,transparent);color:var(--pos)}.b-ryzyko{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
 .t-reszta{opacity:.55}
 .hide{display:none!important}
-.time small.add{cursor:pointer}.time small.ann{color:#fff;text-decoration:underline dotted}
+.time small.add u{text-decoration:none;opacity:.6;font-size:.85em;margin-left:3px}.add{cursor:pointer}.time small.ann{color:#fff;text-decoration:underline dotted}
 .ow{display:flex;flex-direction:column;gap:5px}.lvo{font-size:10px;color:var(--dim)}.lvr{display:flex;gap:4px;margin-left:10px}.lvr u{flex:1;text-align:center}.lvr u:last-child{margin-left:8px}.lvr b{color:var(--red);font-size:9px;letter-spacing:.06em;margin-right:4px}.lvr u{text-decoration:none;color:#fff;font-weight:800}
 .lvc{display:flex;align-items:center;gap:5px;margin:3px 0 0 10px}.lvc .cv{margin-right:auto;font-weight:700}.lvc .cv.ok{color:var(--pos)}.lvc .cv.ko{color:var(--red)}
 .cst{width:34px;background:#0d2f3c;border:1px solid #2c4f5c;border-radius:4px;color:#fff;font:700 11px inherit;text-align:center;padding:1px 2px}.ccb{background:none;border:0;cursor:pointer;padding:0;color:#fff;opacity:.85;display:inline-flex}.ccb:hover{opacity:1}
@@ -324,7 +324,7 @@ async function live(){
         const subW=new Set(ev.filter(e=>e.type==='subst').map(e=>e.time.elapsed)).size,gol=ev.filter(e=>e.type==='Goal').length,va=ev.filter(e=>e.type==='Var').length,rc=ev.filter(e=>redOk(f,e)).length;
         const sec=subW*30+gol*45+va*60+rc*30,mins=Math.max(h2?2:1,Math.round(sec/60),ex?ex+1:0);
         const ann=+(localStorage.getItem('sciaga_add_'+f.fixture.id+(h2?'_2':'_1'))||0);m.dataset.add=h2?(ann||mins):'';m.dataset.ex=ex||0;
-        t.insertAdjacentHTML('beforeend','<small class="add'+(ann?' ann':'')+'" data-k="sciaga_add_'+f.fixture.id+(h2?'_2':'_1')+'" title="'+(ann?'Ogłoszone przez sędziego (wpisane przez Ciebie)':'Szacunek: '+subW+' okna zmian ×30 s, gole '+gol+' ×45 s, VAR '+va+' ×60 s, czerwone '+rc+' ×30 s')+(ex?' · już gra się '+ex+' min doliczonego':'')+'. Kliknij, żeby wpisać czas z tablicy.">+'+(ann||mins)+'</small>');}
+        t.insertAdjacentHTML('beforeend','<small class="add'+(ann?' ann':'')+'" data-k="sciaga_add_'+f.fixture.id+(h2?'_2':'_1')+'" title="'+(ann?'Ogłoszone przez sędziego (wpisane przez Ciebie)':'Szacunek: '+subW+' okna zmian ×30 s, gole '+gol+' ×45 s, VAR '+va+' ×60 s, czerwone '+rc+' ×30 s')+(ex?' · już gra się '+ex+' min doliczonego':'')+'. Kliknij, żeby wpisać czas z tablicy.">'+(ann?'+'+ann:'~+'+mins+' <u>wpisz</u>')+'</small>');}
       if(f.goals.home!=null){
         const sr=m.querySelectorAll('.sr'),ht=f.score?.halftime||{},sides=['home','away'];
         // Kto strzelił ostatni: gole z osi zdarzeń; samobój liczymy tak, by suma zgadzała się z wynikiem
